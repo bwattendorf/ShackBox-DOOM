@@ -1,0 +1,30 @@
+# needs a WAD in build/test's card, APPDATA/DOOM
+wait 6000
+doom
+fit
+shot 1_title.png
+ui touch 440 230
+wait 600
+shot 2_menu.png
+ui touch 440 70
+wait 600
+ui touch 440 70
+wait 600
+shot 3_skill.png
+ui touch 440 70
+wait 4000
+doom
+fit
+shot 4_level.png
+ui touch 40 70
+wait 1500
+ui dial MAIN 12
+wait 1500
+shot 5_walked.png
+ui touch 40 120
+ui touch 440 70
+wait 500
+shot 6_fire.png
+doom
+ui key EXIT
+wait 300
