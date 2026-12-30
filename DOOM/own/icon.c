@@ -1,4 +1,4 @@
-#include "doom_sys.h"
+#include "doom_sys.h"      /* added for ShackBox, 2026-12-30 */
 static int icon_w = 32;
 static int icon_h = 32;
 

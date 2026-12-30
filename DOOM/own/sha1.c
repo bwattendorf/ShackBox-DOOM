@@ -1,4 +1,4 @@
-#include "doom_sys.h"
+#include "doom_sys.h"      /* added for ShackBox, 2026-12-30 */
 /* sha1.c - SHA1 hash function
  *	Copyright (C) 1998, 1999, 2000, 2001 Free Software Foundation, Inc.
  *

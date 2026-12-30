@@ -31,6 +31,7 @@ static struct {
     void (*exit)(void);
     int menu, shown, running;           /* running: RUN stays down until touched again, or BACK */
     int state;
+    unsigned reads;
     uint8_t held[KEYS];                 /* the game's key that went down with this one; 0 up */
     int drawn;                          /* 1: the picture is with the screen */
 } ui;
@@ -146,6 +147,7 @@ static void note(int state)
 static void update(void)
 {
     int state = own.state;
+    static char t[60];
 
     if (kit_task_state() == KIT_TASK_NO_STACK && state != G_ERROR) {
         format(own.why, sizeof own.why, "its stack is full");
@@ -157,6 +159,11 @@ static void update(void)
     }
     if (state != ui.state)
         note(state);
+    if (state == G_LOADS && own.reads / 8 != ui.reads) {        /* a sign of life: some 15 s on the card */
+        ui.reads = own.reads / 8;
+        format(t, sizeof t, "Reading %s from the card... %u", own.wad, own.reads);
+        lv_label_set_text(ui.note, t);
+    }
     if (own.menu != ui.menu) {
         ui.menu = own.menu;
         if (ui.menu)

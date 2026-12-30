@@ -394,12 +394,13 @@ static int card(int asked, uint32_t *n)
 }
 
 /* The WAD: read in blocks, the last one kept, as the game asks for one small
- * lump after the other when it starts. */
-#define BLOCK 16384u
+ * lump after the other when it starts: long ones then, shorter in play. */
+#define BLOCK 65536u
 
 static wad_file_t wad;
 static uint8_t block[BLOCK];
-static uint32_t block_at = 1, block_n;  /* 1: none */
+static uint32_t block_at, block_n;      /* the bytes kept; 0: none */
+static uint32_t step = BLOCK;
 
 static size_t wad_read(wad_file_t *w, unsigned int at, void *to, size_t n)
 {
@@ -407,24 +408,24 @@ static size_t wad_read(wad_file_t *w, unsigned int at, void *to, size_t n)
     size_t done = 0;
 
     while (done < n && at < w->length) {
-        uint32_t from = at / BLOCK * BLOCK, got, part;
+        uint32_t from = at / step * step, got, part;
         int r;
 
-        if (from == at && n - done >= BLOCK) {  /* a whole one: straight there */
-            r = card(kit_file_read_at(own.wad, at, p, BLOCK), &got);
+        if (from == at && n - done >= step) {   /* a whole one: straight there */
+            r = card(kit_file_read_at(own.wad, at, p, step), &got);
             part = got;
         } else {
-            if (from != block_at) {
-                block_at = 1;
-                r = card(kit_file_read_at(own.wad, from, block, BLOCK), &block_n);
+            r = 0;
+            if (at < block_at || at - block_at >= block_n) {
+                block_n = 0;
+                r = card(kit_file_read_at(own.wad, from, block, step), &got);
                 if (!r)
-                    block_at = from;
-            } else
-                r = 0;
-            part = r || block_n <= at - from ? 0 : block_n - (at - from);
+                    block_at = from, block_n = got;
+            }
+            part = r || block_n <= at - block_at ? 0 : block_n - (at - block_at);
             part = part < n - done ? part : (uint32_t)(n - done);
             if (part)
-                memcpy(p, block + (at - from), part);
+                memcpy(p, block + (at - block_at), part);
         }
         if (r)
             I_Error(r == KIT_FILE_NO_CARD ? "The card is gone" : "%s: the card gave an error", own.wad);
@@ -509,7 +510,7 @@ DFILE *d_fopen(const char *name, const char *how)
     }
     if (own.wad[0] && !d_strcasecmp(name, own.wad)) {   /* only whether it is there */
         the = (struct dfile){ block, 0, 0, 0 };
-        block_at = 1;
+        block_n = 0;
         return &the;
     }
     if (!place)
@@ -517,7 +518,7 @@ DFILE *d_fopen(const char *name, const char *how)
     part_name(file, place, 0);
     if (card(kit_file_read(file, block, BLOCK), &n) || n < 4)
         n = 0;
-    block_at = 1;
+    block_n = 0;
     if (!n)
         return 0;
     memcpy(&part_len, block, 4);
@@ -664,6 +665,7 @@ void I_FinishUpdate(void)
             own.frame[i] = colour[screen[i]];
         kit_lock();
         own.state = G_PLAYS;
+        step = 16384;
         own.menu = menuactive || messageToPrint || gamestate != GS_LEVEL || demoplayback;
         own.pictures++;
         own.full = 1;

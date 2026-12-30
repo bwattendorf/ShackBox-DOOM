@@ -1,4 +1,4 @@
-#include "doom_sys.h"
+#include "doom_sys.h"      /* added for ShackBox, 2026-12-30 */
  /*
 
  Copyright(C) 2005-2014 Simon Howard

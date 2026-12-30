@@ -1,4 +1,4 @@
-#include "doom_sys.h"
+#include "doom_sys.h"      /* added for ShackBox, 2026-12-30 */
 //
 // Copyright(C) 1993-1996 Id Software, Inc.
 // Copyright(C) 2005-2014 Simon Howard
@@ -635,14 +635,14 @@ void M_DoSave(int slot)
 //
 void M_SaveSelect(int choice)
 {
-    // we are going to be intercepting all chars
-    saveStringEnter = 1;
-    
+    // ShackBox, 2026-12-30: no letters to type a name with here: the map and
+    // the skill are the name, and it is saved at once
+    if (gamemode == commercial)
+	M_snprintf(savegamestrings[choice], SAVESTRINGSIZE, "MAP %d, SKILL %d", gamemap, gameskill + 1);
+    else
+	M_snprintf(savegamestrings[choice], SAVESTRINGSIZE, "E%dM%d, SKILL %d", gameepisode, gamemap, gameskill + 1);
     saveSlot = choice;
-    M_StringCopy(saveOldString,savegamestrings[choice], SAVESTRINGSIZE);
-    if (!strcmp(savegamestrings[choice], EMPTYSTRING))
-	savegamestrings[choice][0] = 0;
-    saveCharIndex = strlen(savegamestrings[choice]);
+    M_DoSave(choice);
 }
 
 //
